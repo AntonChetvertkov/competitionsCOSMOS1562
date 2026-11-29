@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}QR | {{ contest.title }} | competitions.c1562{% endblock %}
+{% block head %}<style>
+  .qr-page { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; text-align: center; }
+  .qr-page h1 { margin: 0 0 8px; }
+  .qr-page .qr-hint { margin: 0 0 24px; }
+  .qr-box { background: #fff; border-radius: 16px; padding: 16px; display: inline-block; width: min(100%, 520px); box-sizing: border-box; }
+  .qr-box svg { display: block; width: 100%; height: auto; }
+  .qr-link { margin: 20px 0 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+  .qr-back { margin-top: 24px; }
+  @media print { .top, .foot, .qr-back, .flash { display: none !important; } }
+</style>{% endblock %}
+{% block content %}
+<section class="qr-page">
+  <h1>{{ contest.title }}</h1>
+  <p class="qr-hint" data-i18n="qr.hint">Scan with your phone camera to register.</p>
+  <div class="qr-box" role="img" aria-label="QR code">{{ svg|safe }}</div>
+  <p class="qr-link"><a href="{{ link }}">{{ link }}</a></p>
+  <p class="qr-back"><a class="btn-ghost" href="{{ url_for('builder.edit', contest_id=contest.id) }}" data-i18n="qr.back">Back to the editor</a></p>
+</section>
+{% endblock %}

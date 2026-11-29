@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 
@@ -87,6 +87,7 @@ class OrganiserRequest(db.Model):
     reviewer: Mapped[Optional["User"]] = relationship(foreign_keys=[reviewed_by])
 
 
+DELETE_KEEP = timedelta(days=10)   # deleted contests can be restored for this long
 CONTEST_STATUSES = ("draft", "published", "closed")
 FIELD_KINDS = ("short_text", "long_text", "number", "date", "single", "dropdown", "multiple")
 CHOICE_KINDS = ("single", "dropdown", "multiple")
@@ -126,6 +127,9 @@ class Contest(db.Model):
     photo_retention_days: Mapped[int] = mapped_column(default=90)
     consent_confirmed_at: Mapped[Optional[datetime]]   # set when published
     created_at: Mapped[datetime] = mapped_column(default=utc_now)
+    # Soft delete: set when the organiser deletes it. `flask purge-deleted`
+    # erases it for good once DELETE_KEEP has passed; until then it can be restored.
+    deleted_at: Mapped[Optional[datetime]]
 
     owner: Mapped["User"] = relationship()
     fields: Mapped[list["ApplicationField"]] = relationship(
@@ -135,6 +139,24 @@ class Contest(db.Model):
     entries: Mapped[list["Entry"]] = relationship(
         back_populates="contest", cascade="all, delete-orphan"
     )
+
+    @property
+    def is_deleted(self) -> bool:
+        return self.deleted_at is not None
+
+    def purge_after(self) -> Optional[datetime]:
+        """When the deleted contest becomes due for erasing (UTC, naive)."""
+        if self.deleted_at is None:
+            return None
+        return self.deleted_at.replace(tzinfo=None) + DELETE_KEEP
+
+    def days_left(self) -> int:
+        """Whole days until erasing, at least 0 (shown as "N days left")."""
+        due = self.purge_after()
+        if due is None:
+            return 0
+        seconds = (due - utc_now().replace(tzinfo=None)).total_seconds()
+        return max(0, -(-int(seconds) // 86400))
 
     def entry_count(self) -> int:
         return db.session.scalar(

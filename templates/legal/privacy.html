@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Privacy | competitions.c1562{% endblock %}
+{% block content %}
+<article class="dash prose">
+  <h1 data-i18n="pv.t">Privacy</h1>
+  <p class="prose-date"><span data-i18n="pv.updated">Last updated:</span> 27.11.2026</p>
+
+  <p data-i18n="pv.intro">competitions.c1562 is a platform for running school and club competitions. It is made by two school students as part of Cosmos1562. This page explains, in plain words, what we store about you, who can see it, and how to get it deleted.</p>
+
+  <h2 data-i18n="pv.who.t">Who is responsible for what</h2>
+  <p data-i18n="pv.who.p1">We are responsible for your account: your name, email and password.</p>
+  <p data-i18n="pv.who.p2">The answers you give when you enter a competition belong to that competition's organiser, for example your school. The organiser decides which questions to ask and what to do with the answers. We store them for the organiser and use them only to run the competition on this site. Before opening registration, every organiser confirms that they are allowed to collect this information.</p>
+
+  <h2 data-i18n="pv.what.t">What we store</h2>
+  <ul>
+    <li data-i18n="pv.what.l1">Your account: first name, last name and email. Your password is stored only in a scrambled (hashed) form, so nobody, including us, can read it.</li>
+    <li data-i18n="pv.what.l2">Competitions you enter: your answers to the questionnaire, your team and its members, and whether your entry was accepted.</li>
+    <li data-i18n="pv.what.l3">If you organise competitions: your organiser request (organisation and message), your questionnaires and their cover images.</li>
+    <li data-i18n="pv.what.l4">Server logs: IP address, time and page requested. They help us spot attacks and fix errors, and are kept only for a short time.</li>
+  </ul>
+  <p data-i18n="pv.what.no">We do not show ads, do not use analytics or tracking, and never sell or hand your data to anyone else.</p>
+
+  <h2 data-i18n="pv.see.t">Who can see it</h2>
+  <ul>
+    <li data-i18n="pv.see.l1">You can see your own account and answers.</li>
+    <li data-i18n="pv.see.l2">The organiser of a competition you entered sees your name, email, answers and team, and can download them as a spreadsheet.</li>
+    <li data-i18n="pv.see.l3">Your teammates see the team name and who is in the team.</li>
+    <li data-i18n="pv.see.l4">The site administrator can see everything, but looks only when needed to check organisers, help with a problem or keep the site safe.</li>
+  </ul>
+
+  <h2 data-i18n="pv.where.t">Where it is kept</h2>
+  <p data-i18n="pv.where.p">All data is kept on a server we rent from Amazon Web Services. Connections to the site are encrypted (HTTPS).</p>
+
+  <h2 data-i18n="pv.cookies.t">Cookies and other services</h2>
+  <p data-i18n="pv.cookies.p1">We use one cookie, which keeps you signed in. The site can't work without it, so we don't ask for permission. Your choice of language and colour theme is remembered in your own browser and is not sent to us.</p>
+  <p data-i18n="pv.cookies.p2">The site's fonts are loaded from Google Fonts, so your browser connects to Google, which sees your IP address.</p>
+
+  <h2 data-i18n="pv.keep.t">How long we keep it and how to delete it</h2>
+  <p data-i18n="pv.keep.p1">Your account and answers are kept until you or the organiser ask us to delete them. When you ask, we delete your account and your answers in every competition, and tell the organisers whose competitions you had entered.</p>
+  <p data-i18n="pv.keep.p3">When an organiser deletes a competition, it disappears at once, but we keep it for 10 more days in case it was deleted by mistake. After that, the competition and all its entries and answers are erased for good.</p>
+  <p data-i18n="pv.keep.p2">You can also ask us for a copy of everything we store about you, or to correct something. Under UK and EU data protection law (GDPR) and Russian law (152-FZ) these are your rights. We reply within a month, usually much sooner.</p>
+
+  <h2 data-i18n="pv.kids.t">Under 13?</h2>
+  <p data-i18n="pv.kids.p">If your school or club asked you to use this site, it is responsible for having permission to collect your information. If you are not sure, ask a parent or teacher before signing up.</p>
+
+  <h2 data-i18n="pv.contact.t">Contact</h2>
+  {% if contact_email %}
+  <p><span data-i18n="pv.contact.p">Write to us about anything on this page:</span> <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+  {% else %}
+  <p data-i18n="pv.contact.none">Contact details will appear here soon.</p>
+  {% endif %}
+  <p data-i18n="pv.changes">If we change this page, we will update the date at the top.</p>
+</article>
+{% endblock %}

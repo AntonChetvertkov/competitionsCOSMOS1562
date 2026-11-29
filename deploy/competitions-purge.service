@@ -1,0 +1,9 @@
+# Erases competitions deleted more than 10 days ago. Started by competitions-purge.timer.
+[Unit]
+Description=competitions.c1562: erase deleted competitions
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/opt/competitions
+ExecStart=/opt/competitions/venv/bin/flask --app app purge-deleted

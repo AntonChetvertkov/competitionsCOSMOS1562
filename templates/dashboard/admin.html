@@ -75,5 +75,39 @@
   {% else %}
   <p class="empty-line" data-i18n="adm.nodec">No decisions yet.</p>
   {% endif %}
+
+  <h2 class="sub" data-i18n="del.title">Recently deleted</h2>
+  {% if deleted %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr>
+        <th scope="col" data-i18n="adm.c.contest">Competition</th>
+        <th scope="col" data-i18n="adm.c.owner">Organiser</th>
+        <th scope="col" data-i18n="adm.c.deleted">Deleted</th>
+        <th scope="col" data-i18n="del.left.h">Erased in</th>
+        <th scope="col"><span class="sr-only" data-i18n="adm.c.act">Actions</span></th>
+      </tr></thead>
+      <tbody>
+      {% for c in deleted %}
+      <tr>
+        <td>{{ c.title }}</td>
+        <td>{{ c.owner.full_name }} ({{ c.owner.email }})</td>
+        <td>{{ c.deleted_at.strftime('%d.%m.%Y') }}</td>
+        <td>{{ c.days_left() }} <span data-i18n="del.days">d</span></td>
+        <td class="cell-actions">
+          <form class="inline-form" method="post" action="{{ url_for('builder.restore', contest_id=c.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ url_for('admin') }}">
+            <button class="btn-ghost" type="submit" data-i18n="del.restore">Restore</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty-line" data-i18n="del.none">Nothing deleted in the last 10 days.</p>
+  {% endif %}
 </section>
 {% endblock %}

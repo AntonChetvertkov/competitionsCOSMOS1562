@@ -5,7 +5,7 @@
 {% block content %}
 <section class="stub">
   <div class="stub-in">
-    <p class="stub-tag" data-i18n="stub.tag">Not built yet</p>
+    {% if not page.startswith("join_") %}<p class="stub-tag" data-i18n="stub.tag">Not built yet</p>{% endif %}
     <h1 data-i18n="stub.{{ page }}.t">{{ title }}</h1>
     <p class="stub-text" data-i18n="stub.{{ page }}.d">{{ text }}</p>
     <a class="btn btn-main" href="{{ url_for('landing') }}" data-i18n="stub.back">Back to the home page</a>

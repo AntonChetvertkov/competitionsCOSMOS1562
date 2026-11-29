@@ -49,6 +49,14 @@ app.register_blueprint(join.bp)
 app.register_blueprint(responses.bp)
 
 
+@app.cli.command("purge-deleted")
+def purge_deleted_command():
+    """Erase competitions deleted more than 10 days ago (run daily by systemd)."""
+    n = builder.purge_deleted()
+    app.logger.info("purge-deleted: erased %d competition(s)", n)
+    print(f"Erased {n} competition(s).")
+
+
 @event.listens_for(Engine, "connect")
 def sqlite_settings(dbapi_connection, connection_record):
     cursor = dbapi_connection.cursor()
@@ -68,16 +76,15 @@ def stub(page, title, text):
     return render_template("stub.html", page=page, title=title, text=text)
 
 
+# CONTACT_EMAIL in .env is shown on the privacy and contact pages.
 @app.get("/privacy")
 def privacy():
-    return stub("privacy", "Privacy",
-                "How we store and delete participants' data will be described here.")
+    return render_template("legal/privacy.html", contact_email=os.environ.get("CONTACT_EMAIL"))
 
 
 @app.get("/contact")
 def contact():
-    return stub("contact", "Contact",
-                "A way to reach the team will be here.")
+    return render_template("legal/contact.html", contact_email=os.environ.get("CONTACT_EMAIL"))
 
 
 # --- participant -------------------------------------------------------------
@@ -94,7 +101,8 @@ def participant():
     entries = db.session.execute(
         db.select(Entry)
         .join(EntryMember)
-        .where(EntryMember.user_id == g.user.id)
+        .join(Contest)
+        .where(EntryMember.user_id == g.user.id, Contest.deleted_at.is_(None))
         .options(selectinload(Entry.contest))
         .order_by(Entry.created_at.desc())
     ).scalars().all()
@@ -123,7 +131,7 @@ def organiser():
             db.session.commit()
             return redirect(url_for("organiser"))
 
-    contests = []
+    contests, deleted = [], []
     if can_organise:
         counts = (db.select(Entry.contest_id, func.count(Entry.id).label("n"))
                   .group_by(Entry.contest_id).subquery())
@@ -133,10 +141,13 @@ def organiser():
             .where(Contest.owner_id == user.id)
             .order_by(Contest.created_at.desc())
         ).all()
-        contests = [{"contest": c, "entries": n} for c, n in rows]
+        contests = [{"contest": c, "entries": n} for c, n in rows if not c.is_deleted]
+        deleted = sorted(({"contest": c, "entries": n} for c, n in rows if c.is_deleted),
+                         key=lambda item: item["contest"].deleted_at, reverse=True)
 
     return render_template("dashboard/organiser.html", can_organise=can_organise,
-                           request_=user.latest_organiser_request, contests=contests)
+                           request_=user.latest_organiser_request, contests=contests,
+                           deleted=deleted)
 
 
 
@@ -158,10 +169,18 @@ def admin():
     ).scalars().all()
     stats = {
         "users": db.session.scalar(db.select(func.count(User.id))),
-        "contests": db.session.scalar(db.select(func.count(Contest.id))),
-        "entries": db.session.scalar(db.select(func.count(Entry.id))),
+        "contests": db.session.scalar(
+            db.select(func.count(Contest.id)).where(Contest.deleted_at.is_(None))),
+        "entries": db.session.scalar(
+            db.select(func.count(Entry.id)).join(Contest).where(Contest.deleted_at.is_(None))),
     }
-    return render_template("dashboard/admin.html", pending=pending, decided=decided, stats=stats)
+    deleted = db.session.execute(
+        db.select(Contest).where(Contest.deleted_at.is_not(None))
+        .options(selectinload(Contest.owner))
+        .order_by(Contest.deleted_at.desc())
+    ).scalars().all()
+    return render_template("dashboard/admin.html", pending=pending, decided=decided,
+                           stats=stats, deleted=deleted)
 
 
 @app.post("/admin/requests/<int:request_id>")

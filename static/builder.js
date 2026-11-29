@@ -17,7 +17,7 @@
     'act.answers': 'Answers ({n})', 'act.copy': 'Copy link', 'act.copied': 'Copied',
     'act.newlink': 'New link', 'act.newlink_warn': 'The old link will stop working.',
     'act.newlink_yes': 'Make a new link', 'act.cancel': 'Cancel',
-    'act.linklabel': 'Link for participants',
+    'act.linklabel': 'Link for participants', 'act.qr': 'QR code',
     'cover.add': 'Add cover', 'cover.replace': 'Replace cover', 'cover.remove': 'Remove cover',
     'cover.big': 'The picture is over 2 MB. Choose a smaller one.', 'cover.uploading': 'Uploading…',
     'q.n': 'Question {n}', 'q.label': 'Question', 'q.help': 'Hint under the question',
@@ -54,7 +54,7 @@
     'act.answers': 'Ответы ({n})', 'act.copy': 'Скопировать ссылку', 'act.copied': 'Скопировано',
     'act.newlink': 'Новая ссылка', 'act.newlink_warn': 'Старая ссылка перестанет работать.',
     'act.newlink_yes': 'Создать новую', 'act.cancel': 'Отмена',
-    'act.linklabel': 'Ссылка для участников',
+    'act.linklabel': 'Ссылка для участников', 'act.qr': 'QR-код',
     'cover.add': 'Добавить обложку', 'cover.replace': 'Заменить обложку', 'cover.remove': 'Убрать обложку',
     'cover.big': 'Картинка больше 2 МБ. Выберите поменьше.', 'cover.uploading': 'Загружаем…',
     'q.n': 'Вопрос {n}', 'q.label': 'Вопрос', 'q.help': 'Подсказка под вопросом',
@@ -139,7 +139,7 @@
   var urls = {
     form: root.dataset.formJson, publish: root.dataset.publish, close: root.dataset.close,
     link: root.dataset.link, cover: root.dataset.cover, preview: root.dataset.preview,
-    responses: root.dataset.responses
+    responses: root.dataset.responses, qr: root.dataset.qr
   };
   var doc = JSON.parse(initialEl.textContent);
   doc.questions = (doc.questions || []).map(function (q) { return hydrateQuestion(q); });
@@ -368,6 +368,7 @@
       });
       row.appendChild(input);
       row.appendChild(copyBtn);
+      row.appendChild(el('a', { class: 'btn-ghost', href: urls.qr, target: '_blank', rel: 'noopener', 'data-act': 'qr', text: t('act.qr') }));
       if (!linkConfirm) {
         row.appendChild(el('button', { class: 'btn-ghost', type: 'button', 'data-act': 'newlink', text: t('act.newlink'), on: { click: function () { linkConfirm = true; renderBar(); var y = row.querySelector('[data-act="newlink-yes"]'); if (y) y.focus(); } } }));
       } else {
@@ -747,7 +748,7 @@
   }
 
   /* ---------- Delete questionnaire ---------- */
-  function renderDanger() { $('bd-danger').hidden = !!doc.entry_count; }
+  function renderDanger() { $('bd-danger').hidden = false; }
   function bindDanger() {
     var open = $('bd-del-open'), form = $('bd-del-confirm');
     open.addEventListener('click', function () { open.hidden = true; form.hidden = false; form.querySelector('button[type=submit]').focus(); });

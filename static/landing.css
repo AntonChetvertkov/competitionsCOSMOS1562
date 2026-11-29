@@ -449,3 +449,19 @@ button.nav-signin { font: 700 1rem var(--font); border: 0; cursor: pointer; line
   button.nav-signin { font-size: .9rem; }
   .row-copy { flex: 1 1 100%; }
 }
+
+/* Privacy and contact pages */
+.prose { max-width: calc(72ch + 2 * var(--gutter)); }
+.prose h1 { margin-bottom: 8px; }
+.prose h2 { margin: 36px 0 10px; font-size: 1.3rem; }
+.prose p, .prose li { max-width: 68ch; line-height: 1.6; }
+.prose p + p { margin-top: 12px; }
+.prose ul { padding-left: 1.2em; margin: 0; }
+.prose li + li { margin-top: 8px; }
+.prose a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.prose-date { color: var(--muted); margin-bottom: 28px; }
+.prose-mail { margin-top: 20px; font-size: 1.25rem; font-weight: 600; }
+
+/* Organiser list: actions sit on their own line under the title, left-aligned. */
+.org-actions { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; align-items: center; }
+.org-actions .copy-field { flex: 1 1 220px; max-width: 360px; }

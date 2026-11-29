@@ -81,12 +81,15 @@ def organiser_required(view):
     return wrapped
 
 
-def get_owned_contest(contest_id: int):
+def get_owned_contest(contest_id: int, include_deleted: bool = False):
     """The contest if the current user owns it (or is admin), else 404.
-    404 rather than 403 so other people's contest ids aren't confirmed."""
+    404 rather than 403 so other people's contest ids aren't confirmed.
+    Deleted contests are 404 too, except where restoring needs them."""
     from models import Contest
     contest = db.session.get(Contest, contest_id)
     if contest is None or not (contest.owner_id == g.user.id or is_admin()):
+        abort(404)
+    if contest.is_deleted and not include_deleted:
         abort(404)
     return contest
 

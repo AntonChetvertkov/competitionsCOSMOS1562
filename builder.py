@@ -11,9 +11,9 @@ from flask import (Blueprint, current_app, g, jsonify, redirect,
                    render_template, request, send_from_directory, url_for)
 from sqlalchemy.exc import IntegrityError
 
-from auth import flash_msg, get_owned_contest, organiser_required
-from models import (CHOICE_KINDS, FIELD_KINDS, ApplicationField, Contest,
-                    FieldOption, db, utc_now)
+from auth import flash_msg, get_owned_contest, organiser_required, safe_next
+from models import (CHOICE_KINDS, DELETE_KEEP, FIELD_KINDS, ApplicationField,
+                    Contest, FieldOption, db, utc_now)
 
 bp = Blueprint("builder", __name__)
 
@@ -296,6 +296,20 @@ def close(contest_id):
     return jsonify(contest_document(contest))
 
 
+@bp.get("/organiser/contests/<int:contest_id>/qr")
+@organiser_required
+def qr(contest_id):
+    """Big QR code of the invite link, for a projector or a printed poster."""
+    contest = get_owned_contest(contest_id)
+    if contest.status != "published" or not contest.invite_token:
+        return redirect(url_for("builder.edit", contest_id=contest.id))
+    import segno  # only this page needs it
+    link = url_for("join.form", token=contest.invite_token, _external=True)
+    svg = segno.make(link, error="m").svg_inline(scale=10, border=2, dark="#000",
+                                                  light="#fff", omitsize=True)
+    return render_template("builder/qr.html", contest=contest, link=link, svg=svg)
+
+
 @bp.post("/organiser/contests/<int:contest_id>/link")
 @organiser_required
 def regenerate_link(contest_id):
@@ -357,15 +371,36 @@ def cover(contest_id):
 @bp.post("/organiser/contests/<int:contest_id>/delete")
 @organiser_required
 def delete(contest_id):
+    """Soft delete: hidden from everyone at once, erased by purge_deleted later."""
     contest = get_owned_contest(contest_id)
-    if contest.entry_count() > 0:
-        flash_msg("b.err.delete",
-                  "This questionnaire already has answers and can't be deleted.")
-        return redirect(url_for("builder.edit", contest_id=contest.id))
-    remove_cover_file(contest.cover_path)
-    db.session.delete(contest)
+    contest.deleted_at = utc_now()
     db.session.commit()
+    flash_msg("b.deleted", "Competition deleted. You can restore it for 10 days.", "ok")
     return redirect(url_for("organiser"))
+
+
+@bp.post("/organiser/contests/<int:contest_id>/restore")
+@organiser_required
+def restore(contest_id):
+    contest = get_owned_contest(contest_id, include_deleted=True)
+    if contest.is_deleted:
+        contest.deleted_at = None   # status, link and entries come back as they were
+        db.session.commit()
+        flash_msg("b.restored", "Competition restored.", "ok")
+    return redirect(safe_next(request.form.get("next"), url_for("organiser")))
+
+
+def purge_deleted(now=None):
+    """Erase contests deleted more than DELETE_KEEP ago. Returns how many."""
+    cutoff = (now or utc_now()).replace(tzinfo=None) - DELETE_KEEP
+    due = db.session.execute(
+        db.select(Contest).where(Contest.deleted_at.is_not(None),
+                                 Contest.deleted_at <= cutoff)).scalars().all()
+    for contest in due:
+        remove_cover_file(contest.cover_path)
+        db.session.delete(contest)   # entries, answers and questions cascade
+    db.session.commit()
+    return len(due)
 
 
 @bp.get("/uploads/covers/<path:name>")

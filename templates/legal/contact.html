@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Contact | competitions.c1562{% endblock %}
+{% block content %}
+<article class="dash prose">
+  <h1 data-i18n="ct.t">Contact</h1>
+  <p data-i18n="ct.p">Questions, ideas, a problem with the site, or a request about your data: write to us and we will reply.</p>
+  {% if contact_email %}
+  <p class="prose-mail"><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+  {% else %}
+  <p data-i18n="pv.contact.none">Contact details will appear here soon.</p>
+  {% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,11 @@
+# Runs competitions-purge.service every night. Persistent: a run missed while
+# the server was off happens at the next boot.
+[Unit]
+Description=Daily erase of deleted competitions
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

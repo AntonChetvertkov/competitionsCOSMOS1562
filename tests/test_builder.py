@@ -292,24 +292,7 @@ def test_cover_file_missing_404(client, uploads):
 
 # --- delete ----------------------------------------------------------------------
 
-def test_delete_only_without_entries(app, client, cid, uploads):
-    upload(client, cid, png_bytes())
-    with app.app_context():
-        make_entry(cid, make_user("p@x.org"))
-    r = post(client, f"/organiser/contests/{cid}/delete")
-    assert r.status_code == 302 and r.headers["Location"].endswith(f"/contests/{cid}/edit")
-    with app.app_context():
-        assert db.session.get(Contest, cid) is not None
-        from models import Entry
-        for e in db.session.scalars(db.select(Entry)).all():
-            db.session.delete(e)
-        db.session.commit()
-    assert len(os.listdir(uploads / "covers")) == 1
-    r = post(client, f"/organiser/contests/{cid}/delete")
-    assert r.status_code == 302 and r.headers["Location"].endswith("/organiser")
-    with app.app_context():
-        assert db.session.get(Contest, cid) is None
-    assert os.listdir(uploads / "covers") == []
+# Soft delete, restore and purge are covered in test_soft_delete.py.
 
 
 # --- ownership -------------------------------------------------------------------

@@ -35,6 +35,12 @@ def _missing():
         text="This link doesn't work. Ask the organiser for a new one."), 404
 
 
+def _deleted():
+    return render_template(
+        "stub.html", page="join_deleted", title="Competition deleted",
+        text="The organiser has deleted this competition."), 404
+
+
 def _my_membership(contest):
     """The current user's EntryMember in this contest, or None."""
     return db.session.execute(
@@ -237,6 +243,8 @@ def form(token):
         db.select(Contest).where(Contest.invite_token == token)).scalar_one_or_none()
     if contest is None or contest.status == "draft":
         return _missing()
+    if contest.is_deleted:
+        return _deleted()
 
     member = _my_membership(contest)
 
@@ -316,6 +324,8 @@ def team(code):
     entry = _team_entry(code)
     if entry is None:
         return _missing()
+    if entry.contest.is_deleted:
+        return _deleted()
     contest = entry.contest
     mine = _my_membership(contest)
     in_this_team = mine is not None and mine.entry_id == entry.id
@@ -347,6 +357,8 @@ def leave(code):
     entry = _team_entry(code)
     if entry is None:
         return _missing()
+    if entry.contest.is_deleted:
+        return _deleted()
     member = next((m for m in entry.members if m.user_id == g.user.id), None)
     if member is None:
         return redirect(url_for("participant"))

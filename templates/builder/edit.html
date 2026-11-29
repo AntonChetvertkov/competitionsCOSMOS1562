@@ -11,6 +11,7 @@
   data-cover="{{ url_for('builder.cover', contest_id=contest.id) }}"
   data-delete="{{ url_for('builder.delete', contest_id=contest.id) }}"
   data-preview="{{ url_for('join.preview', contest_id=contest.id) }}"
+  data-qr="{{ url_for('builder.qr', contest_id=contest.id) }}"
   data-responses="{{ url_for('responses.index', contest_id=contest.id) }}"
   data-back="{{ url_for('organiser') }}">
 
@@ -104,10 +105,10 @@
     </section>
 
     <div class="bd-danger" id="bd-danger" hidden>
-      <button class="bd-danger-link" type="button" id="bd-del-open" data-i18n="b.del.link">Delete questionnaire</button>
+      <button class="bd-danger-link" type="button" id="bd-del-open" data-i18n="b.del.link">Delete competition</button>
       <form class="bd-del-confirm" id="bd-del-confirm" method="post" action="{{ url_for('builder.delete', contest_id=contest.id) }}" hidden>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <p data-i18n="b.del.warn">This deletes the questionnaire for good.</p>
+        <p><span data-i18n="b.del.warn">Participants will no longer see this competition. Entries:</span> {{ contest.entry_count() }}. <span data-i18n="b.del.keep">You can restore it from your competitions page for 10 days.</span></p>
         <button class="btn-ghost bd-danger-btn" type="submit" data-i18n="b.del.go">Delete</button>
         <button class="btn-ghost" type="button" id="bd-del-cancel" data-i18n="b.del.cancel">Cancel</button>
       </form>
